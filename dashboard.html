@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Radeem App</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💎</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="app-body">
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="user-profile-summary">
+            <img id="user-avatar" src="https://image.pollinations.ai/prompt/minimalist%20cute%203d%20avatar%20boy%20smiling" alt="Avatar" class="header-avatar">
+            <div>
+                <h4 id="user-greeting">Hello, User</h4>
+                <p class="level-badge">Bronze Member</p>
+            </div>
+        </div>
+        <div class="balances-container">
+            <div class="balance-pill coin-pill">
+                <span class="pill-icon">🪙</span>
+                <span id="header-coins">0</span>
+            </div>
+            <div class="balance-pill diamond-pill">
+                <span class="pill-icon">💎</span>
+                <span id="header-diamonds">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-content">
+        <!-- TAB 1: HOME -->
+        <section id="tab-home" class="tab-content active">
+            <div class="welcome-banner">
+                <div class="banner-text">
+                    <h3>Earn Daily Rewards!</h3>
+                    <p>Watch ads, open mystery boxes, and redeem real cash instantly.</p>
+                </div>
+                <div class="banner-img">
+                    <img src="https://image.pollinations.ai/prompt/3d%20gold%20coins%20and%20diamonds%20flying%20out%20of%20a%20gift%20box" alt="Rewards">
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🪙</div>
+                    <div class="stat-info">
+                        <span class="stat-val" id="stats-coins">0</span>
+                        <span class="stat-label">Total Coins</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💎</div>
+                    <div class="stat-info">
+                        <span class="stat-val" id="stats-diamonds">0</span>
+                        <span class="stat-label">Total Diamonds</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h3>Daily Progress</h3>
+            </div>
+            <div class="progress-card">
+                <div class="progress-info">
+                    <span>Daily Goal</span>
+                    <span id="progress-text">0/10 Ads Watched</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: EARN (WATCH ADS) -->
+        <section id="tab-earn" class="tab-content">
+            <div class="earn-hero">
+                <img src="https://image.pollinations.ai/prompt/3d%20play%20button%20with%20neon%20glowing%20diamonds%20around%20it" alt="Earn">
+                <h2>Watch Ads & Earn</h2>
+                <p>Get 1 Diamond instantly for every video ad you watch. No limits!</p>
+            </div>
+
+            <div class="ad-action-card">
+                <button id="btn-watch-ad" class="btn btn-primary btn-lg btn-block">
+                    <i data-lucide="play-circle"></i> Watch Video Ad
+                </button>
+                <p class="ad-disclaimer">Please watch the entire ad to claim your reward.</p>
+            </div>
+        </section>
+
+        <!-- TAB 3: MYSTERY BOX -->
+        <section id="tab-box" class="tab-content">
+            <div class="box-hero">
+                <h2>Premium Mystery Box</h2>
+                <p>Spend <strong class="highlight">19 Diamonds</strong> to win <strong class="highlight">190 Coins</strong> instantly!</p>
+            </div>
+
+            <!-- Interactive 3D-like Mystery Box Container -->
+            <div class="mystery-box-container">
+                <div class="glow-effect"></div>
+                <div class="particles-container" id="particles"></div>
+                <div class="mystery-box" id="mystery-box">
+                    <div class="box-lid"></div>
+                    <div class="box-body-3d"></div>
+                </div>
+                <div class="reward-reveal hidden" id="reward-reveal">
+                    <div class="reveal-glow"></div>
+                    <div class="reveal-content">
+                        <span class="reveal-icon">🪙</span>
+                        <h3>+190 Coins</h3>
+                        <p>Added to your balance!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-action-container">
+                <button id="btn-open-box" class="btn btn-accent btn-lg btn-block">
+                    <i data-lucide="gift"></i> Open Box (19 💎)
+                </button>
+                <p class="box-balance-warning" id="box-warning"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Simulated Video Ad Modal -->
+    <div class="ad-modal hidden" id="ad-modal">
+        <div class="ad-modal-content">
+            <div class="ad-header">
+                <span class="ad-badge">Sponsored Ad</span>
+                <span class="ad-timer" id="ad-timer">15s</span>
+            </div>
+            <div class="ad-video-placeholder">
+                <div class="ad-spinner"></div>
+                <p>Loading Premium Video Ad...</p>
+                <div class="simulated-video-content">
+                    <img src="https://image.pollinations.ai/prompt/cinematic%203d%20mobile%20game%20action%20scene%20with%20dragons%20and%20gold" alt="Ad Video">
+                </div>
+            </div>
+            <div class="ad-footer-bar">
+                <div class="ad-progress-bar" id="ad-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reward Splash Animation Overlay -->
+    <div class="reward-splash hidden" id="reward-splash">
+        <div class="splash-card">
+            <div class="splash-icon">💎</div>
+            <h2>+1 Diamond</h2>
+            <p>Reward claimed successfully!</p>
+            <button class="btn btn-primary" onclick="closeSplash()">Awesome!</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="home">
+            <i data-lucide="home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" data-tab="earn">
+            <i data-lucide="tv"></i>
+            <span>Earn</span>
+        </button>
+        <button class="nav-item" data-tab="box">
+            <i data-lucide="gift"></i>
+            <span>Box</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='redeem.html'">
+            <i data-lucide="award"></i>
+            <span>Redeem</span>
+        </button>
+        <button class="nav-item" onclick="window.location.href='profile.html'">
+            <i data-lucide="user"></i>
+            <span>Profile</span>
+        </button>
+    </nav>
+
+    <script src="firebase.js"></script>
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
